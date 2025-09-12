@@ -1,9 +1,11 @@
 # Grocery Infrastructure on AWS (Terraform)
 
 This project provisions a simple cloud infrastructure on *AWS* using *Terraform*.  
-It was built as part of my learning journey in *Cloud & DevOps* 🚀  
+It was built as part of my *learning journey in Cloud & DevOps* 🚀  
 
-## Diagram
+---
+
+##  Architecture Diagram
 
 ```mermaid
 flowchart TD
@@ -20,67 +22,81 @@ flowchart TD
 
     ALB --> SG1
     EC2 --> SG2
+    
 ```
 
-## Architecture
+## Architecture Components
 
-The infrastructure includes:
-•⁠  ⁠*EC2 Instance* running inside a public subnet
-•⁠  ⁠*Application Load Balancer (ALB)* in front of the EC2
-•⁠  ⁠*Target Group* registering the EC2 instance
-•⁠  ⁠*Security Groups* for ALB and EC2 (allowing HTTP/SSH traffic)
-•⁠  ⁠*S3 Bucket* for object storage
-•⁠  ⁠*Key Pair* for SSH access
+EC2 Instance running inside a public subnet
+Application Load Balancer (ALB) distributing traffic
+Target Group registering the EC2 instance
+Security Groups for ALB and EC2 (allowing HTTP/SSH traffic)
+S3 Bucket for object storage
+Key Pair for SSH access
 
-## Requeriments
+## Requirements
 
-• Terraform >= 1.5
-• AWS Account + configured credentials
-(aws configure)
-• SSH key pair (public key for EC2)
+Terraform >= 1.5
+AWS Account + configured credentials (aws configure)
+SSH key pair (public key for EC2)
 
-## Variables
+## Variables (defined in variables.tf)
 
-Defined in variables.tf: 
-* variable "region" {} 
-* variable "project_name" {}
-* variable "public_key" {}
-* variable "vpc_id" {}
-* variable "ami_id" {}
-* variable "instance_type" {}
-* variable "public_subnets" {
-  * type = list(string)
-}
+region
+project_name
+public_key
+vpc_id
+ami_id
+instance_type
+public_subnets (list of strings)
 
 ## Usage
-1. Clone the repository
+
+Clone the repository
 
 ```bash
 git clone https://github.com/AllineWamsser/terraform_aws.git
 ```
-2. Initialize Terraform
-```bash 
+
+cd terraform_aws
+
+
+Initialize Terraform
+```bash
 terraform init
 ```
-3. Validate the code
-````bash
-terraform validade
-````
-4. See the execution plan
-````bash
+
+Validate the code
+```bash
+terraform validate
+```
+
+Preview the execution plan
+```bash
 terraform plan
-````
-5. Apply the infrastructure
-````bash
+```
+
+Apply the infrastructure
+```bash
 terraform apply
-````
-6. to destroy everything later
+```
+
+Destroy everything later
 ```bash
 terraform destroy
 ```
 
-## Notes
-The S3 bucket name incluides a random suffix to avoid conflicts.
-Default ACL is set to private.
-Remember to cleian up (terraform destroy) to avoid unnecessary AWS costs.
+## Learning Objectives
 
+Through this project, I practiced:
+Infrastructure as Code (IaC) with Terraform
+Secure provisioning with IAM, Security Groups, SSH Keys
+Working with AWS Core Services (EC2, S3, ALB)
+Automating deployment workflows and managing state
+Cloud cost-awareness: cleaning up resources to avoid unnecessary costs
+
+## Notes
+
+The S3 bucket name includes a random suffix to avoid conflicts.
+Default ACL is set to private.
+Remember to clean up (terraform destroy) to avoid unexpected AWS charges.
