@@ -1,0 +1,36 @@
+# created by virtualenv automatically
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+crash.log
+
+# Terraform sensitive files
+terraform.tfvars
+*.pem
+*.key
+
+# AWS credentials
+.aws/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+.env
+
+# Node/React
+node_modules/
+build/
+
+# IDE configs
+.idea/
+.vscode/
+
+# System
+.DS_Store
+*.log
