@@ -1,0 +1,6 @@
+project_name = "grocerymate"
+region = "eu-central-1"
+ami_id = "ami-053b1b99d5c4144e0"
+public_key = "" # Replace with the path to your public SSH key
+vpc_id = "" # Replace with the ID of your VPC
+public_subnets = [] # Add the IDs of your public subnets
