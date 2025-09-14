@@ -23,22 +23,22 @@ The following resources were created and configured:
 
 ```mermaid
 graph TD
-    subgraph "Região AWS (eu-central-1)"
+    subgraph "Region AWS (eu-central-1)"
         subgraph "VPC Principal"
-            subgraph "Subnets Públicas"
-                UserTraffic[Tráfego do Usuário] --> ALB[ALB];
-                ALB --> ASG[Grupo de Auto Scaling];
-                ASG --> EC2[Instâncias EC2];
+            subgraph "Subnets Public"
+                UserTraffic[User Traffic] --> ALB[ALB];
+                ALB --> ASG[Auto Scaling Group];
+                ASG --> EC2[EC2 Instances];
             end
 
-            subgraph "Subnets Privadas"
+            subgraph "Subnets Privat"
                 EC2 --> DB[RDS PostgreSQL];
             end
         end
 
-        EC2 -- Armazenamento de Arquivos --> S3[S3 Bucket];
-        EC2 -- Permissões --> IAM[IAM Role/Profile];
-        IAM -- Acesso ao Bucket --> S3;
+        EC2 -- File Storage --> S3[S3 Bucket];
+        EC2 -- Permissions --> IAM[IAM Role/Profile];
+        IAM -- Bucket Access --> S3;
     end
     
     style UserTraffic fill:#f9f,stroke:#333,stroke-width:2px;
