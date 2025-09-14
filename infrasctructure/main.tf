@@ -11,11 +11,25 @@ provider "aws" {
   region = var.region
 }
 
+data "aws_ami""amazon_linux"{
+  most_recent = true
+  owners = ["amazon"]
+
+  filter {
+    name = "name"
+    values = ["amzn2-ami-hvm-*-x86_64-gp2"]
+  }
+
+  filter {
+    name = "virtualization-type"
+    values = ["hvm"]
+  }
+}
 
 # Key Pair
 
 resource "aws_key_pair" "grocery_key" {
-  key_name   = "${var.project_name}-key"
+  key_name   = "grocerymate-key"
   public_key = file(var.public_key)
 }
 
@@ -89,7 +103,7 @@ resource "aws_iam_instance_profile" "grocery_instance_profile" {
 
 resource "aws_launch_template" "grocery_launch_template" {
   name_prefix   = "${var.project_name}-lt-"
-  image_id      = var.ami_id
+  image_id      = data.aws_ami.amazon_linux.id
   instance_type = var.instance_type
 
   key_name = aws_key_pair.grocery_key.key_name
@@ -226,10 +240,6 @@ resource "aws_s3_bucket" "grocery_bucket" {
   }
 }
 
-resource "aws_s3_bucket_acl" "grocery_bucket_acl" {
-  bucket = aws_s3_bucket.grocery_bucket.id
-  acl    = "private"
-}
 
 resource "aws_s3_bucket_versioning" "grocery_bucket_versioning" {
   bucket = aws_s3_bucket.grocery_bucket.id
@@ -278,7 +288,7 @@ resource "aws_db_instance" "grocery_db" {
   identifier        = "${var.project_name}-db"
   allocated_storage = 20
   engine            = "postgres"
-  engine_version    = "15.3"
+  #engine_version    = "16.3"
   instance_class    = "db.t3.micro"
   username          = var.db_username
   password          = var.db_password
