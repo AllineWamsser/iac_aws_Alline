@@ -1,0 +1,45 @@
+# created by virtualenv automatically
+.venv/
+venv/
+
+# Terraform
+.terraform/
+*.tfstate
+.tfstate.
+*.tfvars
+*.tfvars.json
+.terraform.lock.hcl
+
+infrasctructure/.terraform/
+infrasctructure/.terraform.lock.hcl
+infrasctructure/terraform.tfstate
+infrasctructure/terraform.tfstate.backup
+infrasctructure/terraform.tfvars
+.venv/
+
+# Local vars/templates
+user_data.sh
+terraform.tfvars
+.venv/
+.pem
+
+# AWS credentials
+.aws/
+
+# Python
+_pycache_/
+*.pyc
+*.pyo
+*.pyd
+
+# Node/React
+node_modules/
+build/
+
+# IDE configs
+.idea/
+.vscode/
+
+# System
+.DS_Store
+*.log

@@ -1,57 +1,70 @@
-# Grocery Infrastructure on AWS (Terraform)
 
-This infrastructure as code (IaC) project uses Terraform to provision a complete and scalable application on Amazon Web Services (AWS). The infrastructure is designed to support a backend application, including a database, a web server, and a load balancing system.
- 🚀  
-Application Architecture (AWS Resources)
+# Infrastructure on AWS (Terraform)
+
+This infrastructure as code (IaC) project uses Terraform to provision a complete and scalable application on Amazon Web Services (AWS). The infrastructure is designed to support a backend application, including a database, a web server, and a load balancing system. 🚀  
+
+# Application Architecture (AWS Resources)
 The following resources were created and configured:
-* VPC, Subnets, Internet Gateway, and Route Tables: The foundation of a secure and isolated network.
-* Security Groups: Firewall controls to secure traffic between the application and the database.
-* EC2 Instance: A virtual machine to host the backend of the application. 
-* S3 Bucket: File storage for the application. A random suffix was added to the bucket name to ensure it is globally unique.
-* Application Load Balancer (ALB) and Target Group: Distributes incoming traffic across EC2 instances, ensuring high availability.
-* Auto Scaling Group (ASG): Ensures that the number of application instances can be automatically adjusted to handle traffic demand.
-* RDS (PostgreSQL): A managed relational database for data storage.
-* IAM Role and Instance Profile: Manages permissions for the EC2 instance, allowing it to access the S3 bucket.
+
+* Default VPC: The virtual network where the entire infrastructure is provisioned.
+* Public Subnets (2): For the Application Load Balancer (ALB).
+* Private Subnets (2): For the Auto Scaling Group (ASG) EC2 instances and the RDS database.
+* ALB: Distributes incoming traffic to the EC2 instances.
+* ASG: Automatically scales the number of EC2 instances based on CPU utilization.
+* S3: Securely stores data.
+* RDS: A secure and managed PostgreSQL database.
+* CloudWatch & SNS: Monitor instance health and send email alerts
 
 ## Best Practices Implemented
-* Unique Identifiers: The random_id resource was used to ensure the S3 bucket name is globally unique, avoiding naming conflicts. This is a standard Terraform practice for resources witglobally unique names.
-* Dynamic AMI Lookup: Instead of using a fixed AMI ID, a data block was used to automatically find the latest Amazon Linux AMI in your region. This makes the code more flexible and prevents failures when a fixed AMI becomes obsolete.
-* Secrets Management: Sensitive variables (like the public key and database credentials) were moved to a .tfvars file, which is configured not to be committed to Git. A .gitignore file was set up to prevent these credentials from being accidentally uploaded to a public repository.
+* Unique Identifiers: The random_id resource was used to ensure the S3 bucket name is globally unique, avoiding naming conflicts.
+* Dynamic AMI Lookup: Instead of using a fixed AMI ID, a data block was used to automatically find the latest Amazon Linux AMI in your region. This makes the code more flexible and prevents failures when a fixed AMI becomes obsolete
+* Secrets Management: Sensitive variables (like database credentials and email addresses) are declared as sensitive in variables.tf. This prevents their values from being displayed in the Terraform plan or output, enhancing security.
+
 ---
 
 ##  Architecture Diagram
 
 ```mermaid
 graph TD
-    subgraph "Region AWS (eu-central-1)"
-        subgraph "VPC Principal"
-            subgraph "Subnets Public"
-                UserTraffic[User Traffic] --> ALB[ALB];
-                ALB --> ASG[Auto Scaling Group];
-                ASG --> EC2[EC2 Instances];
-            end
 
-            subgraph "Subnets Privat"
-                EC2 --> DB[RDS PostgreSQL];
-            end
+    user[User]
+    internet_gateway>Internet Gateway]
+    alb(Application Load Balancer)
+    asg(Auto Scaling Group)
+    ec2_1[EC2 Web Server Instance]
+    ec2_2[EC2 Web Server Instance]
+    rds(RDS PostgreSQL)
+    s3_bucket(S3 Bucket)
+    cloudwatch(CloudWatch)
+    sns(SNS Topic)
+    email[[Alert Email]]
+    
+    subgraph VPC
+        subgraph Public Subnets
+            alb -- HTTP Traffic --> asg
         end
-
-        EC2 -- File Storage --> S3[S3 Bucket];
-        EC2 -- Permissions --> IAM[IAM Role/Profile];
-        IAM -- Bucket Access --> S3;
+        subgraph Private Subnets
+            asg -- HTTP Traffic --> ec2_1
+            asg -- HTTP Traffic --> ec2_2
+            ec2_1 -- Connection --> rds
+            ec2_2 -- Connection --> rds
+            ec2_1 -- Upload/Download --> s3_bucket
+            ec2_2 -- Upload/Download --> s3_bucket
+        end
     end
     
-    style UserTraffic fill:#f9f,stroke:#333,stroke-width:2px;
-    style ALB fill:#cff,stroke:#333,stroke-width:2px;
-    style EC2 fill:#cfc,stroke:#333,stroke-width:2px;
-    style DB fill:#fcc,stroke:#333,stroke-width:2px;
-    style S3 fill:#ccf,stroke:#333,stroke-width:2px;
-    style IAM fill:#e6e6e6,stroke:#333,stroke-width:2px; 
+    user -- Internet --> internet_gateway
+    internet_gateway -- HTTP Traffic --> alb
+    
+    ec2_1 -- Logs --> cloudwatch
+    ec2_2 -- Logs --> cloudwatch
+    cloudwatch -- Alarms --> sns
+    sns -- Notification --> email
+
 ```
 
 ## Architecture Components
 
-* EC2 Instance running inside a public subnet
 * Application Load Balancer (ALB) distributing traffic
 * Target Group registering the EC2 instance
 * Security Groups for ALB and EC2 (allowing HTTP/SSH traffic)
@@ -60,9 +73,10 @@ graph TD
 
 ## Requirements
 
-Terraform >= 1.5
-AWS Account + configured credentials (aws configure)
-SSH key pair (public key for EC2)
+* Terraform: Version 1.0 or higher installed.
+* AWS CLI: Configured with credentials for your AWS account.
+* SSH Key: An SSH key pair created for the region.
+* Node.js and PM2: Installed for the user_data script to function.
 
 ## Variables (defined in variables.tf)
 
@@ -113,6 +127,7 @@ terraform destroy
 ## Learning Objectives
 
 Through this project, I practiced:
+<<<<<<< HEAD
 Infrastructure as Code (IaC) with Terraform
 Secure provisioning with IAM, Security Groups, SSH Keys
 Working with AWS Core Services (EC2, S3, ALB)
@@ -124,3 +139,16 @@ Cloud cost-awareness: cleaning up resources to avoid unnecessary costs
 The S3 bucket name includes a random suffix to avoid conflicts.
 Default ACL is set to private.
 Remember to clean up (terraform destroy) to avoid unexpected AWS charges.
+=======
+* Infrastructure as Code (IaC) with Terraform
+* Secure provisioning with IAM, Security Groups, SSH Keys
+* Working with AWS Core Services (EC2, S3, ALB)
+* Automating deployment workflows and managing state
+* Cloud cost-awareness: cleaning up resources to avoid unnecessary costs
+
+## Notes
+
+* The S3 bucket name includes a random suffix to avoid conflicts.
+* Default ACL is set to private.
+* Remember to clean up (terraform destroy) to avoid unexpected AWS charges.
+>>>>>>> 345ba1f (feat: Add Project Infrastructure)
